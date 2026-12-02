@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* Design tokens. Near-black canvas, hairline borders, neon green for the
+   agent's voice and primary actions, amber for the caller and live alerts. */
+@theme inline {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+
+  --color-canvas: #050706;
+  --color-panel: #0b0f0d;
+  --color-raised: #131916;
+  --color-line: #1a221e;
+  --color-line-strong: #29342f;
+  --color-fg: #edf3ef;
+  --color-fg-muted: #8f9c95;
+  --color-fg-subtle: #5d6963;
+  --color-on-air: #f4b740;
+  --color-voice: #9bf55c;
+  --color-success: #5fe3a1;
+  --color-danger: #ff6b5b;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-voice);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-voice) 30%, transparent);
+  }
+}
+
+/* Signature motif: audio level bars. Animation runs only while audio is live. */
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes on-air-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.wave-bar {
+  transform-origin: center;
+  animation: wave var(--wave-speed, 1100ms) ease-in-out infinite;
+  animation-delay: var(--wave-delay, 0ms);
+}
+
+.wave-bar[data-idle="true"] {
+  animation: none;
+  transform: scaleY(0.3);
+}
+
+.on-air-ping {
+  animation: on-air-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+
+  .on-air-ping {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Surface used by cards and panels: a faint top light over the panel color. */
+.surface {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-fg) 3%, transparent), transparent 120px),
+    var(--color-panel);
+}
+
+/* Soft green halo behind primary actions and live elements. */
+.glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-voice) 35%, transparent),
+    0 8px 32px -8px color-mix(in oklab, var(--color-voice) 45%, transparent);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at top, black 20%, transparent 75%);
+}
+
+@keyframes orb-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.orb-pulse {
+  animation: orb-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-in 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-pulse,
+  .fade-in {
+    animation: none;
+  }
+}
